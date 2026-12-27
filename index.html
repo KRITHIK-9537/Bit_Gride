@@ -1,1 +1,931 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>STUDY_ARC</title>
+<style>
+body { background-color:#F4F3EE; margin:0; padding:0; }
+.Left_bar { position:fixed; left:5px; width:240px; height:40px; border-radius:20px; border:none; outline:none; display:flex; align-items:center; gap:10px; font-family:Bahnschrift SemiBold SemiConden; color:#8C877E; background-color:#EDEAE3; overflow:hidden; cursor:pointer; z-index:11; transition:all 0.4s ease; }
+.Left_bar:hover, .Left_bar.ActiveTab { color:#D97757; background-color:#F3F0EA; }
+.Left_bar p { opacity:1; white-space:nowrap; transition:all 0.4s ease; }
+.Left_bar.Colapsed { width:38px; }
+.Left_bar.Colapsed p { opacity:0; }
+.Left_bar svg { width:24px; height:24px; min-width:24px; flex-shrink:0; transition:all 0.3s ease; }
 
+#Colapse { width:24px; height:24px; position:fixed; top:12px; left:200px; color:#8C877E; background-color:#EDEAE3; cursor:pointer; border-radius:6px; z-index:12; transition:all 0.4s ease; }
+#Colapse:hover { color:#D97757; background-color:#F3F0EA; }
+#Colapse.HiddenCollapse { display:none !important; }
+#UncolapseClaude { width:30px; height:30px; position:fixed; top:10px; left:10px; display:none; align-items:center; justify-content:center; cursor:pointer; border-radius:8px; z-index:12; }
+#UncolapseClaude:hover { background-color:#F3F0EA; }
+#UncolapseClaude.ShowUncolapse { display:flex !important; }
+#SidebarBg.ColapsedBg { width:50px !important; }
+#BrandHeader.ColapsedHeader { display:none !important; }
+#MainWorkspace.ExpandedWorkspace { left:50px !important; }
+
+/* Voice Mode & Animations */
+#VoiceModeBtn { width:34px; height:34px; border-radius:11px; border:1px solid #E2DDD4; background-color:#EDEAE3; color:#8C877E; display:flex; align-items:center; justify-content:flex-start; padding:0 7px; gap:7px; overflow:hidden; cursor:pointer; font-family:Bahnschrift SemiBold SemiConden; font-size:12px; font-weight:bold; letter-spacing:0.5px; transition:all 0.3s ease; }
+#VoiceModeBtn:hover { color:#D97757; background-color:#F3F0EA; }
+#VoiceModeBtn.VoiceExpanded { width:102px; background-color:#D97757; color:#FFFFFF; border-color:#D97757; }
+.voice-label, .voice-dots { opacity:0; white-space:nowrap; transition:opacity 0.25s ease; }
+.voice-dots { display:flex; align-items:center; gap:4px; }
+#VoiceModeBtn.VoiceExpanded .voice-label, #VoiceModeBtn.VoiceExpanded .voice-dots { opacity:1; }
+.v-dot { width:5px; height:5px; border-radius:50%; background-color:#FFFFFF; display:inline-block; }
+#VoiceModeBtn.VoiceExpanded .v-dot:nth-child(1) { animation:voiceDotPulse 1s infinite ease-in-out; }
+#VoiceModeBtn.VoiceExpanded .v-dot:nth-child(2) { animation:voiceDotPulse 1s infinite ease-in-out 0.3s; }
+@keyframes voiceDotPulse { 0%, 100% { transform:scale(0.8); opacity:0.55; } 50% { transform:scale(1.25); opacity:1; } }
+@keyframes claudeRotate { from { transform:rotate(0deg); } to { transform:rotate(360deg); } }
+.claude-spin { animation:claudeRotate 1.4s linear infinite; }
+
+/* Flip Timer & Zoom */
+#FlipTimerBox { background-color:#EDEAE3; border:1px solid #E2DDD4; border-radius:22px; padding:22px 26px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:20px; cursor:zoom-in; transition:all 0.35s ease; }
+#FlipTimerBox:hover { border-color:#D97757; }
+#FlipTimerBox.TimerZoomed { position:fixed; inset:0; z-index:999; border-radius:0; border:none; background-color:#F4F3EE; flex-direction:column; justify-content:center; align-items:center; gap:34px; padding:40px; cursor:default; }
+#FlipTimerBox.TimerZoomed .FlipCard { width:170px; height:205px; font-size:98px; border-radius:26px; box-shadow:0 14px 36px rgba(46,44,41,0.09); }
+#FlipTimerBox.TimerZoomed #TimerColon { font-size:74px !important; margin-bottom:24px !important; }
+#FlipTimerBox.TimerZoomed #TimerTitleHeading { font-size:34px !important; text-align:center; }
+#FlipTimerBox.TimerZoomed #TimerLeftInfo { align-items:center; text-align:center; }
+#ZoomCloseBtn { display:none; }
+#FlipTimerBox.TimerZoomed #ZoomCloseBtn { display:flex; }
+.FlipCard { position:relative; width:84px; height:98px; background-color:#FFFFFF; border:1px solid #E2DDD4; border-radius:16px; box-shadow:0 6px 18px rgba(46,44,41,0.06); display:flex; align-items:center; justify-content:center; font-family:Georgia, serif; font-size:46px; color:#2E2C29; user-select:none; overflow:hidden; transition:all 0.35s ease; }
+.FlipCard::after { content:""; position:absolute; left:0; right:0; top:50%; height:1px; background-color:#E2DDD4; }
+.FlipCard.FlipTick { animation:cardFlipAnim 0.35s ease; }
+@keyframes cardFlipAnim { 0% { transform:perspective(300px) rotateX(0deg); } 50% { transform:perspective(300px) rotateX(-16deg); background-color:#F3F0EA; } 100% { transform:perspective(300px) rotateX(0deg); } }
+
+/* Shared Pills, Cards, Calc, Notes & Tasks */
+.PillBtn { background-color:#EDEAE3; color:#6E6A63; border:1px solid #E2DDD4; border-radius:12px; padding:6px 13px; font-family:Bahnschrift SemiBold SemiConden; font-size:12.5px; display:inline-flex; align-items:center; gap:6px; cursor:pointer; transition:all 0.2s ease; }
+.PillBtn:hover, .PillBtn.ActivePill { background-color:#F3F0EA; color:#D97757; border-color:#D97757; }
+.TimerPresetBtn { background-color:#FFFFFF; color:#6E6A63; border:1px solid #E2DDD4; border-radius:12px; padding:5px 12px; font-family:Bahnschrift SemiBold SemiConden; font-size:12px; cursor:pointer; transition:all 0.2s ease; }
+.TimerPresetBtn:hover, .TimerPresetBtn.ActivePreset { background-color:#F3F0EA; color:#D97757; border-color:#D97757; }
+.ResCard { background-color:#FFFFFF; border:1px solid #E2DDD4; border-radius:18px; padding:16px 18px; box-shadow:0 3px 14px rgba(46,44,41,0.04); display:flex; flex-direction:column; justify-content:space-between; gap:12px; transition:transform 0.2s ease, border-color 0.2s ease; }
+.ResCard:hover { transform:translateY(-2px); border-color:#D97757; }
+
+.CalcBtn { background-color:#FFFFFF; color:#2E2C29; border:1px solid #E2DDD4; border-radius:13px; height:44px; font-family:Bahnschrift SemiBold SemiConden; font-size:15px; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all 0.15s ease; }
+.CalcBtn:hover { background-color:#F3F0EA; color:#D97757; border-color:#D97757; }
+.CalcBtn:active { transform:scale(0.96); }
+.CalcOpBtn { background-color:#EDEAE3; color:#6E6A63; }
+.CalcDualBtn { background-color:#EDEAE3; border:1px solid #E2DDD4; border-radius:13px; height:44px; display:flex; overflow:hidden; }
+.CalcDualBtn button { flex:1; background:transparent; border:none; color:#6E6A63; font-family:Bahnschrift SemiBold SemiConden; font-size:15px; cursor:pointer; transition:all 0.15s ease; }
+.CalcDualBtn button:first-child { border-right:1px solid #E2DDD4; }
+.CalcDualBtn button:hover { background-color:#F3F0EA; color:#D97757; }
+.CalcEqBtn { background-color:#D97757; color:#FFFFFF; border-color:#D97757; }
+.CalcEqBtn:hover { background-color:#C56546; color:#FFFFFF; }
+
+.TxtFileRow { background-color:#FFFFFF; border:1px solid #E2DDD4; border-radius:14px; padding:11px 13px; display:flex; flex-direction:column; gap:5px; cursor:pointer; transition:all 0.2s ease; }
+.TxtFileRow:hover, .TxtFileRow.ActiveTxtFile { border-color:#D97757; background-color:#F3F0EA; }
+.TaskRow { background-color:#FFFFFF; border:1px solid #E2DDD4; border-radius:16px; padding:14px 18px; display:flex; align-items:center; justify-content:space-between; gap:12px; transition:all 0.2s ease; }
+.TaskRow:hover { border-color:#D97757; }
+.TaskRow.TaskDone { opacity:0.65; background-color:#F9F8F5; }
+.TaskRow.TaskDone .TaskTitle { text-decoration:line-through; color:#8C877E; }
+.CalCell { background-color:#F4F3EE; border:1px solid #E2DDD4; border-radius:10px; height:36px; display:flex; align-items:center; justify-content:center; font-family:Bahnschrift SemiBold SemiConden; font-size:13px; color:#2E2C29; cursor:pointer; transition:all 0.15s ease; }
+.CalCell:hover, .CalCell.CalActive { background-color:#D97757; color:#FFFFFF; border-color:#D97757; }
+.CalCell.CalEvent { border-color:#D97757; color:#D97757; background-color:#F3F0EA; }
+</style>
+</head>
+<body>
+
+<div id="SidebarBg" class="ColapsedBg" style="width:250px;height:750px;position:fixed;top:0px;bottom:0px;left:0px;background-color:#EDEAE3;transition:all 0.4s ease;z-index:10;"></div>
+
+<div id="BrandHeader" class="ColapsedHeader" style="width:200px;height:30px;position:fixed;top:0px;left:2px;border-radius:20px;display:flex;align-items:center;gap:10px;font-family:Bahnschrift SemiBold SemiConden;padding:10px;color:#8C877E;overflow:hidden;z-index:11;">
+  <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" style="min-width:30px;flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="#D97757" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M3 12h18"/><path d="m5.6 5.6 12.8 12.8"/><path d="m18.4 5.6-12.8 12.8"/></svg>
+  <b><p style="white-space:nowrap;">Claude</p></b>
+</div>
+
+<div onclick="uncolapse_left()" id="UncolapseClaude" class="ShowUncolapse" title="Expand Sidebar">
+  <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#D97757" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M3 12h18"/><path d="m5.6 5.6 12.8 12.8"/><path d="m18.4 5.6-12.8 12.8"/></svg>
+</div>
+
+<div onclick="colapse_left()" id="Colapse" class="HiddenCollapse" title="Collapse Sidebar">
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v18"/><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+</div>
+
+<button onclick="open_tab('Askit')" class="Left_bar Colapsed" id="Askit" style="top:50px;">
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6V2H8"/><path d="M15 11v2"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="M20 16a2 2 0 0 1-2 2H8.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 4 20.286V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z"/><path d="M9 11v2"/></svg>
+  <b><p>ASKIT</p></b>
+</button>
+<button onclick="open_tab('Resources')" class="Left_bar Colapsed" id="Resources" style="top:95px;">
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l2-2a5 5 0 0 0-7.07-7.07l-.72.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-2 2a5 5 0 0 0 7.07 7.07l.71-.71"/></svg>
+  <b><p>RESOURCES</p></b>
+</button>
+<button onclick="open_tab('Notes')" class="Left_bar Colapsed" id="Notes" style="top:140px;">
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 8h8"/><path d="M7 12h10"/><path d="M7 16h6"/></svg>
+  <b><p>NOTES</p></b>
+</button>
+<button onclick="open_tab('Quiz')" class="Left_bar Colapsed" id="Quiz" style="top:185px;">
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76"/><path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5"/><path d="M12 17h.01"/></svg>
+  <b><p>QUIZ</p></b>
+</button>
+<button onclick="open_tab('Calender')" class="Left_bar Colapsed" id="Calender" style="top:230px;">
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M8 13h.01"/><path d="M12 13h.01"/><path d="M16 13h.01"/><path d="M8 17h.01"/><path d="M12 17h.01"/><path d="M16 17h.01"/></svg>
+  <b><p>CALENDER</p></b>
+</button>
+<button onclick="open_tab('Task')" class="Left_bar Colapsed" id="Task" style="top:275px;">
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 0 1 7.38 16.75"/><path d="m16 9-5.5 5.5L8 12"/><path d="M2.5 8.875a10 10 0 0 0-.5 3"/><path d="M2.83 16a10 10 0 0 0 2.43 3.4"/><path d="M4.636 5.235a10 10 0 0 1 .891-.857"/><path d="M8.644 21.42a10 10 0 0 0 7.631-.38"/></svg>
+  <b><p>TASKS</p></b>
+</button>
+<button onclick="open_tab('Report')" class="Left_bar Colapsed" id="Report" style="top:320px;">
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21v-6"/><path d="M12 21V3"/><path d="M19 21V9"/></svg>
+  <b><p>REPORTER</p></b>
+</button>
+<button onclick="open_tab('Settings')" class="Left_bar Colapsed" id="Settings" style="top:690px;">
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 9.5 8 12l2 2.5"/><path d="M14 21h1"/><path d="m14 9.5 2 2.5-2 2.5"/><path d="M5 21a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2"/><path d="M9 21h1"/></svg>
+  <b><p>SETTINGS</p></b>
+</button>
+
+<!-- Main Workspace Area -->
+<div id="MainWorkspace" class="ExpandedWorkspace" style="position:fixed;top:0px;left:250px;right:0px;bottom:0px;background-color:#F4F3EE;transition:all 0.4s ease;display:flex;flex-direction:column;align-items:center;overflow:hidden;">
+
+  <!-- ASKIT Tab -->
+  <div id="AskitView" style="display:none;width:100%;height:100%;flex-direction:column;align-items:center;justify-content:space-between;position:relative;">
+    <div id="AskitCenter" style="width:100%;max-width:740px;flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:0 24px;box-sizing:border-box;overflow-y:auto;">
+      <div id="AskitWelcome" style="display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:28px;">
+        <div style="width:46px;height:46px;border-radius:14px;background-color:#EDEAE3;display:flex;align-items:center;justify-content:center;margin-bottom:16px;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#D97757" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M3 12h18"/><path d="m5.6 5.6 12.8 12.8"/><path d="m18.4 5.6-12.8 12.8"/></svg>
+        </div>
+        <h1 style="font-family:Georgia, serif;font-weight:normal;font-size:32px;color:#2E2C29;margin:0 0 8px 0;">Ready to study, <span style="color:#D97757;">Claude</span>?</h1>
+        <p style="font-family:Bahnschrift SemiBold SemiConden;color:#8C877E;font-size:15px;margin:0;">Ask concepts, break down notes, or generate practice questions.</p>
+      </div>
+      <div id="AskitMessages" style="display:none;width:100%;flex:1;flex-direction:column;gap:18px;padding:16px 0 24px 0;overflow-y:auto;"></div>
+      <div id="AskitInputWrapper" style="width:100%;max-width:700px;margin-bottom:18px;">
+        <div style="background-color:#FFFFFF;border:1px solid #E2DDD4;border-radius:20px;padding:14px 16px;box-shadow:0 4px 20px rgba(46,44,41,0.05);display:flex;flex-direction:column;gap:10px;">
+          <textarea id="AskitPrompt" rows="2" placeholder="How can I help with your studies today?" onkeydown="handle_askit_key(event)" style="width:100%;border:none;outline:none;resize:none;background:transparent;font-family:Georgia, serif;font-size:16px;color:#2E2C29;line-height:1.5;box-sizing:border-box;"></textarea>
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <span style="border:1px solid #E2DDD4;background-color:#F3F0EA;color:#D97757;border-radius:10px;padding:4px 10px;font-family:Bahnschrift SemiBold SemiConden;font-size:12px;">ASKIT.QWEN V.3</span>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <button id="VoiceModeBtn" onclick="toggle_voice_mode()" title="Voice Mode">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" style="min-width:18px;flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M2 10v3"/><path d="M22 10v3"/><path d="M6 6v11"/></svg>
+                <span class="voice-label">VOICE</span>
+                <span class="voice-dots"><span class="v-dot"></span><span class="v-dot"></span></span>
+              </button>
+              <button onclick="send_askit_message()" style="width:34px;height:34px;border-radius:11px;border:none;background-color:#D97757;color:#FFFFFF;display:flex;align-items:center;justify-content:center;cursor:pointer;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div id="AskitSuggestions" style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px;">
+          <button onclick="set_mode(this, 'EXPLAIN', 'Explain ')" class="PillBtn AskitModeBtn ActivePill">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+            <span>EXPLAIN</span>
+          </button>
+          <button onclick="set_mode(this, 'SUMMARIZE', 'Summarize ')" class="PillBtn AskitModeBtn">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
+            <span>SUMMARIZE</span>
+          </button>
+          <button onclick="fill_quiz_prompt()" class="PillBtn">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+            <span>QUIZ ME</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESOURCES Tab -->
+  <div id="ResourcesView" style="display:none;width:100%;height:100%;flex-direction:column;align-items:center;padding:28px 32px;box-sizing:border-box;overflow-y:auto;">
+    <div style="width:100%;max-width:840px;display:flex;flex-direction:column;gap:24px;">
+      <div id="FlipTimerBox" onclick="zoom_flip_timer(event)">
+        <button id="ZoomCloseBtn" onclick="unzoom_flip_timer(event)" style="position:fixed;top:24px;right:28px;background-color:#EDEAE3;color:#8C877E;border:1px solid #E2DDD4;border-radius:12px;padding:8px 14px;font-family:Bahnschrift SemiBold SemiConden;font-size:13px;align-items:center;gap:6px;cursor:pointer;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></svg>
+          <span>EXIT FOCUS</span>
+        </button>
+        <div id="TimerLeftInfo" style="display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D97757" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M3 12h18"/><path d="m5.6 5.6 12.8 12.8"/><path d="m18.4 5.6-12.8 12.8"/></svg>
+            <span style="font-family:Bahnschrift SemiBold SemiConden;font-size:12px;color:#D97757;letter-spacing:0.8px;">DEEP STUDY SESSION · CLICK TO ZOOM</span>
+          </div>
+          <h2 id="TimerTitleHeading" style="font-family:Georgia, serif;font-weight:normal;font-size:24px;color:#2E2C29;margin:0;">Focus Flip Timer</h2>
+          <div onclick="event.stopPropagation()" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px;">
+            <button onclick="set_flip_timer(25, this)" class="TimerPresetBtn ActivePreset">25 MIN</button>
+            <button onclick="set_flip_timer(45, this)" class="TimerPresetBtn">45 MIN</button>
+            <button onclick="set_flip_timer(60, this)" class="TimerPresetBtn">60 MIN</button>
+            <button onclick="toggle_custom_timer_input(this)" class="TimerPresetBtn" id="CustomPresetBtn">CUSTOM</button>
+          </div>
+          <div id="CustomTimerRow" onclick="event.stopPropagation()" style="display:none;align-items:center;gap:6px;margin-top:4px;">
+            <input id="CustomMinutesInput" type="number" min="1" max="180" placeholder="Mins" style="width:68px;padding:5px 10px;border:1px solid #E2DDD4;border-radius:10px;background-color:#FFFFFF;font-family:Bahnschrift SemiBold SemiConden;font-size:13px;color:#2E2C29;outline:none;">
+            <button onclick="apply_custom_timer()" style="background-color:#D97757;color:#FFFFFF;border:none;border-radius:10px;padding:5px 12px;font-family:Bahnschrift SemiBold SemiConden;font-size:12px;cursor:pointer;">SET</button>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:14px;">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:6px;"><div id="FlipMinutes" class="FlipCard">25</div><span style="font-family:Bahnschrift SemiBold SemiConden;font-size:11px;color:#8C877E;">MIN</span></div>
+            <span id="TimerColon" style="font-family:Georgia, serif;font-size:34px;color:#D97757;margin-bottom:18px;">:</span>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:6px;"><div id="FlipSeconds" class="FlipCard">00</div><span style="font-family:Bahnschrift SemiBold SemiConden;font-size:11px;color:#8C877E;">SEC</span></div>
+          </div>
+          <div onclick="event.stopPropagation()" style="display:flex;align-items:center;gap:8px;">
+            <button id="TimerStartBtn" onclick="toggle_flip_timer()" style="background-color:#D97757;color:#FFFFFF;border:none;border-radius:12px;padding:7px 18px;font-family:Bahnschrift SemiBold SemiConden;font-size:13px;cursor:pointer;">START</button>
+            <button onclick="reset_flip_timer()" style="background-color:#FFFFFF;color:#8C877E;border:1px solid #E2DDD4;border-radius:12px;padding:7px 14px;font-family:Bahnschrift SemiBold SemiConden;font-size:13px;cursor:pointer;">RESET</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+        <h2 style="font-family:Georgia, serif;font-weight:normal;font-size:22px;color:#2E2C29;margin:0;">Generated Resources by Me</h2>
+        <div style="display:flex;gap:8px;">
+          <button onclick="filter_resources('ALL', this)" class="PillBtn ResFilterBtn ActivePill">ALL</button>
+          <button onclick="filter_resources('QUIZ', this)" class="PillBtn ResFilterBtn">QUIZZES</button>
+          <button onclick="filter_resources('LECTURE', this)" class="PillBtn ResFilterBtn">LECTURES</button>
+        </div>
+      </div>
+      <div id="ResourcesGrid" style="display:grid;grid-template-columns:repeat(auto-fill, minmax(250px, 1fr));gap:14px;"></div>
+
+      <div style="background-color:#EDEAE3;border:1px solid #E2DDD4;border-radius:22px;padding:22px 26px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:stretch;gap:24px;">
+        <div style="flex:1;min-width:260px;display:flex;flex-direction:column;gap:14px;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D97757" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg>
+            <span style="font-family:Bahnschrift SemiBold SemiConden;font-size:14px;color:#D97757;letter-spacing:0.8px;">MATH TOOL</span>
+          </div>
+          <div style="flex:1;background-color:#FFFFFF;border:1px solid #E2DDD4;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px;min-height:220px;">
+            <div style="font-family:Bahnschrift SemiBold SemiConden;font-size:11px;color:#8C877E;">STEP-BY-STEP SOLUTION</div>
+            <div id="CalcStepsContent" style="font-family:Georgia, serif;font-size:14.5px;color:#6E6A63;line-height:1.6;">Let me help you step wise</div>
+          </div>
+        </div>
+        <div style="flex:1;min-width:280px;max-width:440px;background-color:#FFFFFF;border:1px solid #E2DDD4;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px;">
+          <div style="background-color:#F4F3EE;border:1px solid #E2DDD4;border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+            <div id="CalcHistory" style="font-family:Bahnschrift SemiBold SemiConden;font-size:12px;color:#8C877E;min-height:16px;"></div>
+            <input id="CalcDisplay" type="text" value="0" onkeydown="handle_calc_key(event)" oninput="handle_calc_input()" style="width:100%;border:none;outline:none;background:transparent;text-align:right;font-family:Georgia, serif;font-size:26px;color:#2E2C29;">
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(5, 1fr);gap:8px;">
+            <button onclick="calc_fn('sin')" class="CalcBtn CalcOpBtn">sin</button>
+            <button onclick="calc_clear()" class="CalcBtn CalcOpBtn" style="color:#D97757;">AC</button>
+            <div class="CalcDualBtn"><button onclick="calc_append('(')">(</button><button onclick="calc_append(')')">)</button></div>
+            <div class="CalcDualBtn"><button onclick="calc_append('[')">[</button><button onclick="calc_append(']')">]</button></div>
+            <button onclick="calc_back()" class="CalcBtn CalcOpBtn" style="color:#D97757;" title="Delete"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></button>
+            <button onclick="calc_fn('cos')" class="CalcBtn CalcOpBtn">cos</button>
+            <button onclick="calc_append('7')" class="CalcBtn">7</button><button onclick="calc_append('8')" class="CalcBtn">8</button><button onclick="calc_append('9')" class="CalcBtn">9</button><button onclick="calc_append('/')" class="CalcBtn CalcOpBtn">÷</button>
+            <div class="CalcDualBtn"><button onclick="calc_append('{')">{</button><button onclick="calc_append('}')">}</button></div>
+            <button onclick="calc_append('4')" class="CalcBtn">4</button><button onclick="calc_append('5')" class="CalcBtn">5</button><button onclick="calc_append('6')" class="CalcBtn">6</button><button onclick="calc_append('*')" class="CalcBtn CalcOpBtn">×</button>
+            <button onclick="calc_fn('sqrt')" class="CalcBtn CalcOpBtn">√</button>
+            <button onclick="calc_append('1')" class="CalcBtn">1</button><button onclick="calc_append('2')" class="CalcBtn">2</button><button onclick="calc_append('3')" class="CalcBtn">3</button><button onclick="calc_append('-')" class="CalcBtn CalcOpBtn">−</button>
+            <button onclick="calc_append('^')" class="CalcBtn CalcOpBtn">xʸ</button>
+            <button onclick="calc_append('0')" class="CalcBtn">0</button><button onclick="calc_append('.')" class="CalcBtn">.</button><button onclick="calc_eval()" class="CalcBtn CalcEqBtn">=</button><button onclick="calc_append('+')" class="CalcBtn CalcOpBtn">+</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTES Tab -->
+  <div id="NotesView" style="display:none;width:100%;height:100%;flex-direction:column;align-items:center;padding:24px 32px;box-sizing:border-box;overflow:hidden;">
+    <div style="width:100%;max-width:880px;height:100%;display:flex;flex-direction:column;gap:16px;">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D97757" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M3 12h18"/><path d="m5.6 5.6 12.8 12.8"/><path d="m18.4 5.6-12.8 12.8"/></svg>
+            <span style="font-family:Bahnschrift SemiBold SemiConden;font-size:12px;color:#D97757;letter-spacing:0.8px;">AI KNOWLEDGE BASE · .TXT ONLY</span>
+          </div>
+          <h2 style="font-family:Georgia, serif;font-weight:normal;font-size:24px;color:#2E2C29;margin:0;">Study Notes (.txt Data)</h2>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+          <input id="TxtFileInput" type="file" accept=".txt,text/plain" multiple onchange="upload_txt_files(event)" style="display:none;">
+          <button onclick="document.getElementById('TxtFileInput').click()" class="PillBtn">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+            <span>UPLOAD .TXT</span>
+          </button>
+          <button onclick="create_new_txt()" style="background-color:#D97757;color:#FFFFFF;border:none;border-radius:10px;padding:7px 14px;font-family:Bahnschrift SemiBold SemiConden;font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+            <span>NEW .TXT FILE</span>
+          </button>
+        </div>
+      </div>
+
+      <div style="flex:1;min-height:0;display:flex;flex-wrap:wrap;gap:18px;align-items:stretch;">
+        <div style="flex:1;min-width:250px;max-width:300px;background-color:#EDEAE3;border:1px solid #E2DDD4;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:10px;overflow:hidden;">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <span style="font-family:Bahnschrift SemiBold SemiConden;font-size:12px;color:#8C877E;">AI CONTEXT FILES (.TXT)</span>
+            <span id="TxtCountBadge" style="font-family:Bahnschrift SemiBold SemiConden;font-size:11px;color:#D97757;background-color:#F3F0EA;padding:2px 8px;border-radius:8px;">2 FILES</span>
+          </div>
+          <div id="TxtFilesList" style="flex:1;display:flex;flex-direction:column;gap:8px;overflow-y:auto;"></div>
+        </div>
+        <div style="flex:2;min-width:300px;background-color:#FFFFFF;border:1px solid #E2DDD4;border-radius:20px;padding:18px 20px;display:flex;flex-direction:column;gap:12px;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-bottom:12px;border-bottom:1px solid #F3F0EA;">
+            <div style="display:flex;align-items:center;gap:4px;background-color:#F4F3EE;border:1px solid #E2DDD4;border-radius:10px;padding:5px 10px;">
+              <input id="TxtFileNameInput" type="text" oninput="update_active_txt()" placeholder="notes_data" style="border:none;outline:none;background:transparent;font-family:Bahnschrift SemiBold SemiConden;font-size:14px;color:#2E2C29;width:165px;">
+              <span style="font-family:Bahnschrift SemiBold SemiConden;font-size:13px;color:#D97757;">.txt</span>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
+              <button id="FeedAiBtn" onclick="feed_notes_to_ai()" class="PillBtn ActivePill">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M3 12h18"/><path d="m5.6 5.6 12.8 12.8"/><path d="m18.4 5.6-12.8 12.8"/></svg>
+                <span>FEED AI</span>
+              </button>
+              <button onclick="delete_active_txt()" class="PillBtn" title="Delete"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button>
+            </div>
+          </div>
+          <textarea id="TxtEditorContent" oninput="update_active_txt()" placeholder="Write or paste plain-text study notes here (.txt format only)..." style="flex:1;width:100%;border:none;outline:none;resize:none;background:transparent;font-family:Georgia, serif;font-size:15.5px;color:#2E2C29;line-height:1.65;box-sizing:border-box;"></textarea>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px solid #F3F0EA;font-family:Bahnschrift SemiBold SemiConden;font-size:11.5px;color:#8C877E;">
+            <span id="TxtStatsLabel">0 CHARS · PLAIN TEXT (.TXT)</span>
+            <span id="TxtFeedStatusLabel" style="display:inline-flex;align-items:center;gap:5px;color:#D97757;">
+              <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+              <span>NOT YET FED</span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUIZ Tab -->
+  <div id="QuizView" style="display:none;width:100%;height:100%;flex-direction:column;align-items:center;justify-content:center;padding:20px 32px;box-sizing:border-box;overflow:hidden;">
+    <div style="width:100%;max-width:780px;display:flex;flex-direction:column;gap:16px;">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:2px;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D97757" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M3 12h18"/><path d="m5.6 5.6 12.8 12.8"/><path d="m18.4 5.6-12.8 12.8"/></svg>
+            <span style="font-family:Bahnschrift SemiBold SemiConden;font-size:12px;color:#D97757;letter-spacing:0.8px;">TEST YOUR INTELLIGENCE FOR A SMARTER YOU</span>
+          </div>
+          <h2 style="font-family:Georgia, serif;font-weight:normal;font-size:24px;color:#2E2C29;margin:0;">Quiz</h2>
+        </div>
+
+        <div id="QuizTimerBadge" style="display:none;align-items:center;gap:8px;background-color:#EDEAE3;border:1px solid #E2DDD4;border-radius:14px;padding:7px 14px;font-family:Bahnschrift SemiBold SemiConden;font-size:14px;color:#D97757;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span id="QuizClockText">05:00</span>
+        </div>
+      </div>
+
+      <div id="QuizSetupBox" style="background-color:#FFFFFF;border:1px solid #E2DDD4;border-radius:20px;padding:20px 24px;box-shadow:0 4px 20px rgba(46,44,41,0.05);display:flex;flex-direction:column;gap:16px;">
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;align-items:center;gap:6px;font-family:Bahnschrift SemiBold SemiConden;font-size:12px;color:#8C877E;letter-spacing:0.6px;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#D97757" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/></svg>
+            <span>1. SELECT CHAPTER (.TXT FROM NOTES)</span>
+          </div>
+          <div id="QuizChaptersList" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;align-items:center;gap:6px;font-family:Bahnschrift SemiBold SemiConden;font-size:12px;color:#8C877E;letter-spacing:0.6px;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#D97757" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span>2. QUIZ TIME LIMIT</span>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+            <button onclick="set_quiz_time(3, this)" class="PillBtn QuizTimePill">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <span>3 MIN</span>
+            </button>
+            <button onclick="set_quiz_time(5, this)" class="PillBtn QuizTimePill ActivePill">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <span>5 MIN</span>
+            </button>
+            <button onclick="set_quiz_time(10, this)" class="PillBtn QuizTimePill">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <span>10 MIN</span>
+            </button>
+            <button onclick="set_quiz_time(-1, this)" class="PillBtn QuizTimePill">
+              <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.133-8-12.739-8-4.585 0-4.585 8 0 8 5.606 0 7.644-8 12.74-8z"/></svg>
+              <span>INFINITE TIME</span>
+            </button>
+            <div style="display:flex;align-items:center;gap:5px;background-color:#F4F3EE;border:1px solid #E2DDD4;border-radius:12px;padding:4px 8px;">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8C877E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></svg>
+              <input id="CustomQuizHrs" type="number" min="0" max="24" placeholder="Hrs" oninput="set_custom_quiz_time()" style="width:44px;border:none;background:transparent;font-family:Bahnschrift SemiBold SemiConden;font-size:12.5px;color:#2E2C29;outline:none;">
+              <span style="color:#E2DDD4;">|</span>
+              <input id="CustomQuizMins" type="number" min="0" max="59" placeholder="Mins" oninput="set_custom_quiz_time()" style="width:48px;border:none;background:transparent;font-family:Bahnschrift SemiBold SemiConden;font-size:12.5px;color:#2E2C29;outline:none;">
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;align-items:center;gap:6px;font-family:Bahnschrift SemiBold SemiConden;font-size:12px;color:#8C877E;letter-spacing:0.6px;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#D97757" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+            <span>3. QUIZ VARIANTS</span>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+            <button onclick="set_quiz_variant('MCQ', this)" class="PillBtn QuizVariantPill ActivePill">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>
+              <span>MCQ</span>
+            </button>
+            <button onclick="set_quiz_variant('Word', this)" class="PillBtn QuizVariantPill">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" x2="15" y1="20" y2="20"/><line x1="12" x2="12" y1="4" y2="20"/></svg>
+              <span>Word</span>
+            </button>
+            <button onclick="set_quiz_variant('Lined', this)" class="PillBtn QuizVariantPill">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/></svg>
+              <span>Lined</span>
+            </button>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:flex-end;padding-top:12px;border-top:1px solid #F3F0EA;">
+          <button onclick="generate_quiz_structure()" style="background-color:#D97757;color:#FFFFFF;border:none;border-radius:12px;padding:9px 20px;font-family:Bahnschrift SemiBold SemiConden;font-size:13px;display:flex;align-items:center;gap:8px;cursor:pointer;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M3 12h18"/><path d="m5.6 5.6 12.8 12.8"/><path d="m18.4 5.6-12.8 12.8"/></svg>
+            <b><span>START CHAPTER QUIZ</span></b>
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="QuizThinkingBox" style="display:none;align-items:center;justify-content:center;gap:12px;background-color:#FFFFFF;border:1px solid #E2DDD4;border-radius:20px;padding:34px;">
+        <div class="claude-spin" style="width:32px;height:32px;border-radius:10px;background-color:#EDEAE3;display:flex;align-items:center;justify-content:center;"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D97757" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M3 12h18"/><path d="m5.6 5.6 12.8 12.8"/><path d="m18.4 5.6-12.8 12.8"/></svg></div>
+        <span style="font-family:Bahnschrift SemiBold SemiConden;font-size:14px;color:#8C877E;">Building quiz structure...</span>
+      </div>
+
+      <div id="QuizStructureBox" style="display:none;background-color:#FFFFFF;border:1px solid #E2DDD4;border-radius:20px;padding:22px 26px;box-shadow:0 4px 20px rgba(46,44,41,0.05);flex-direction:column;gap:16px;">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-bottom:12px;border-bottom:1px solid #F3F0EA;">
+          <div style="display:flex;align-items:center;gap:8px;font-family:Bahnschrift SemiBold SemiConden;font-size:12px;color:#D97757;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+            <span id="QuizStructureMeta">CHAPTER.TXT · MCQ · 5 MIN</span>
+          </div>
+          <span id="QuizSingleStepBadge" style="font-family:Bahnschrift SemiBold SemiConden;font-size:12px;color:#8C877E;background-color:#F4F3EE;padding:4px 10px;border-radius:8px;">QUESTION 1 OF 3</span>
+        </div>
+
+        <div id="QuizStructureBody" style="display:flex;flex-direction:column;gap:12px;"></div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;padding-top:12px;border-top:1px solid #F3F0EA;">
+          <button onclick="reset_quiz_view()" class="PillBtn">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+            <span>EXIT QUIZ</span>
+          </button>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <button id="QuizPrevQBtn" onclick="step_quiz_slide(-1)" class="PillBtn">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+              <span>PREV</span>
+            </button>
+            <button id="QuizNextQBtn" onclick="step_quiz_slide(1)" style="background-color:#D97757;color:#FFFFFF;border:none;border-radius:11px;padding:7px 16px;font-family:Bahnschrift SemiBold SemiConden;font-size:12.5px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+              <span>NEXT</span>
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CALENDER Tab (Rough Non-Scrolling Study Schedule) -->
+  <div id="CalenderView" style="display:none;width:100%;height:100%;flex-direction:column;align-items:center;justify-content:center;padding:20px 32px;box-sizing:border-box;overflow:hidden;">
+    <div style="width:100%;max-width:820px;display:flex;flex-direction:column;gap:16px;">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:2px;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D97757" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>
+            <span style="font-family:Bahnschrift SemiBold SemiConden;font-size:12px;color:#D97757;letter-spacing:0.8px;">STUDY TIMELINE · DECEMBER 2026</span>
+          </div>
+          <h2 style="font-family:Georgia, serif;font-weight:normal;font-size:24px;color:#2E2C29;margin:0;">Calender</h2>
+        </div>
+        <span id="CalSelectedBadge" style="background-color:#EDEAE3;border:1px solid #E2DDD4;border-radius:12px;padding:6px 14px;font-family:Bahnschrift SemiBold SemiConden;font-size:12.5px;color:#D97757;">SAT · DEC 26, 2026</span>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:18px;align-items:stretch;">
+        <!-- Month Grid -->
+        <div style="flex:1.2;min-width:280px;background-color:#FFFFFF;border:1px solid #E2DDD4;border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:10px;">
+          <div style="display:grid;grid-template-columns:repeat(7, 1fr);gap:6px;text-align:center;font-family:Bahnschrift SemiBold SemiConden;font-size:11px;color:#8C877E;">
+            <span>SUN</span><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span>
+          </div>
+          <div id="CalDaysGrid" style="display:grid;grid-template-columns:repeat(7, 1fr);gap:6px;"></div>
+        </div>
+
+        <!-- Day Sessions Panel -->
+        <div style="flex:1;min-width:250px;background-color:#EDEAE3;border:1px solid #E2DDD4;border-radius:20px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <span style="font-family:Bahnschrift SemiBold SemiConden;font-size:12px;color:#8C877E;">SCHEDULED SESSIONS</span>
+            <div id="CalEventsList" style="display:flex;flex-direction:column;gap:8px;"></div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <input id="CalNewEventInput" type="text" placeholder="Add study block..." onkeydown="if(event.key==='Enter') add_cal_event()" style="flex:1;padding:8px 11px;border:1px solid #E2DDD4;border-radius:11px;background-color:#FFFFFF;font-family:Georgia, serif;font-size:13.5px;color:#2E2C29;outline:none;">
+            <button onclick="add_cal_event()" style="background-color:#D97757;color:#FFFFFF;border:none;border-radius:11px;padding:8px 13px;font-family:Bahnschrift SemiBold SemiConden;font-size:12px;cursor:pointer;">ADD</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TASKS Tab -->
+  <div id="TaskView" style="display:none;width:100%;height:100%;flex-direction:column;align-items:center;padding:24px 32px;box-sizing:border-box;overflow:hidden;">
+    <div style="width:100%;max-width:780px;height:100%;display:flex;flex-direction:column;gap:16px;">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D97757" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 0 1 7.38 16.75"/><path d="m16 9-5.5 5.5L8 12"/></svg>
+            <span style="font-family:Bahnschrift SemiBold SemiConden;font-size:12px;color:#D97757;letter-spacing:0.8px;">DAILY STUDY CHECKLIST</span>
+          </div>
+          <h2 style="font-family:Georgia, serif;font-weight:normal;font-size:24px;color:#2E2C29;margin:0;">Tasks</h2>
+        </div>
+        <span id="TaskProgressBadge" style="background-color:#EDEAE3;border:1px solid #E2DDD4;border-radius:12px;padding:6px 14px;font-family:Bahnschrift SemiBold SemiConden;font-size:12.5px;color:#D97757;">1 / 3 COMPLETED</span>
+      </div>
+
+      <div style="background-color:#FFFFFF;border:1px solid #E2DDD4;border-radius:18px;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;box-shadow:0 4px 16px rgba(46,44,41,0.04);">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D97757" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>
+        <input id="NewTaskInput" type="text" placeholder="Add a study task..." onkeydown="if(event.key==='Enter') add_study_task()" style="flex:1;min-width:180px;border:none;outline:none;background:transparent;font-family:Georgia, serif;font-size:15px;color:#2E2C29;">
+        <select id="NewTaskTag" style="background-color:#F4F3EE;border:1px solid #E2DDD4;border-radius:10px;padding:6px 10px;font-family:Bahnschrift SemiBold SemiConden;font-size:12px;color:#6E6A63;outline:none;">
+          <option value="STUDY">STUDY</option>
+          <option value="QUIZ">QUIZ</option>
+          <option value="NOTES">NOTES</option>
+        </select>
+        <button onclick="add_study_task()" style="background-color:#D97757;color:#FFFFFF;border:none;border-radius:11px;padding:8px 16px;font-family:Bahnschrift SemiBold SemiConden;font-size:12.5px;display:flex;align-items:center;gap:6px;cursor:pointer;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+          <b><span>ADD TASK</span></b>
+        </button>
+      </div>
+
+      <div style="display:flex;gap:8px;">
+        <button onclick="filter_tasks('ALL', this)" class="PillBtn TaskFilterPill ActivePill">ALL</button>
+        <button onclick="filter_tasks('PENDING', this)" class="PillBtn TaskFilterPill">PENDING</button>
+        <button onclick="filter_tasks('DONE', this)" class="PillBtn TaskFilterPill">COMPLETED</button>
+      </div>
+
+      <div id="TasksListContainer" style="flex:1;display:flex;flex-direction:column;gap:10px;overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- REPORTER Tab (Rough Non-Scrolling Study Analytics) -->
+  <div id="ReportView" style="display:none;width:100%;height:100%;flex-direction:column;align-items:center;justify-content:center;padding:20px 32px;box-sizing:border-box;overflow:hidden;">
+    <div style="width:100%;max-width:820px;display:flex;flex-direction:column;gap:18px;">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:2px;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D97757" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21v-6"/><path d="M12 21V3"/><path d="M19 21V9"/></svg>
+            <span style="font-family:Bahnschrift SemiBold SemiConden;font-size:12px;color:#D97757;letter-spacing:0.8px;">STUDY ANALYTICS OVERVIEW</span>
+          </div>
+          <h2 style="font-family:Georgia, serif;font-weight:normal;font-size:24px;color:#2E2C29;margin:0;">Reporter</h2>
+        </div>
+        <span style="background-color:#EDEAE3;border:1px solid #E2DDD4;border-radius:12px;padding:6px 14px;font-family:Bahnschrift SemiBold SemiConden;font-size:12.5px;color:#D97757;">WEEKLY SUMMARY</span>
+      </div>
+
+      <!-- KPI Row -->
+      <div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:14px;">
+        <div style="background-color:#FFFFFF;border:1px solid #E2DDD4;border-radius:18px;padding:16px 18px;">
+          <div style="font-family:Bahnschrift SemiBold SemiConden;font-size:11.5px;color:#8C877E;">DEEP FOCUS HOURS</div>
+          <div style="font-family:Georgia, serif;font-size:28px;color:#2E2C29;margin-top:4px;">12.5 <span style="font-size:14px;color:#D97757;">HRS</span></div>
+        </div>
+        <div style="background-color:#FFFFFF;border:1px solid #E2DDD4;border-radius:18px;padding:16px 18px;">
+          <div style="font-family:Bahnschrift SemiBold SemiConden;font-size:11.5px;color:#8C877E;">QUIZZES GENERATED</div>
+          <div id="RepQuizCount" style="font-family:Georgia, serif;font-size:28px;color:#2E2C29;margin-top:4px;">4 <span style="font-size:14px;color:#D97757;">SETS</span></div>
+        </div>
+        <div style="background-color:#FFFFFF;border:1px solid #E2DDD4;border-radius:18px;padding:16px 18px;">
+          <div style="font-family:Bahnschrift SemiBold SemiConden;font-size:11.5px;color:#8C877E;">AI FED .TXT FILES</div>
+          <div id="RepFedCount" style="font-family:Georgia, serif;font-size:28px;color:#2E2C29;margin-top:4px;">1 <span style="font-size:14px;color:#4A8B5C;">FED</span></div>
+        </div>
+      </div>
+
+      <!-- Weekly Bar Chart -->
+      <div style="background-color:#FFFFFF;border:1px solid #E2DDD4;border-radius:20px;padding:20px 24px;display:flex;flex-direction:column;gap:14px;">
+        <div style="display:flex;justify-content:space-between;font-family:Bahnschrift SemiBold SemiConden;font-size:12px;color:#8C877E;">
+          <span>DAILY FOCUS DISTRIBUTION</span>
+          <span style="color:#D97757;">TARGET: 2.5 HRS / DAY</span>
+        </div>
+        <div id="ReporterBars" style="height:130px;display:flex;align-items:flex-end;justify-content:space-between;gap:14px;padding-top:10px;"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+let currentMode = 'EXPLAIN';
+const claudeStarSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D97757" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M3 12h18"/><path d="m5.6 5.6 12.8 12.8"/><path d="m18.4 5.6-12.8 12.8"/></svg>';
+const fedCheckSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#4A8B5C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>';
+let timerDefaultSeconds = 25 * 60, timerRemaining = timerDefaultSeconds, timerInterval = null, activeResFilter = 'ALL';
+let generatedItems = [
+  { id: 1, title: 'Calculus Derivatives Practice Quiz', type: 'QUIZ', meta: '10 QUESTIONS · GENERATED' },
+  { id: 2, title: 'Cellular Respiration Lecture Breakdown', type: 'LECTURE', meta: 'LECTURE NOTES · 18 MIN' }
+];
+let txtFiles = [
+  { id: 101, name: 'calculus_formulas', content: 'DERIVATIVE RULES:\n- Power Rule: d/dx [x^n] = n * x^(n-1)\n- Product Rule: (fg)\' = f\'g + fg\'\n- Chain Rule: d/dx [f(g(x))] = f\'(g(x)) * g\'(x)', fed: false },
+  { id: 102, name: 'biology_chapter_3', content: 'CELLULAR RESPIRATION:\n1. Glycolysis (Cytoplasm) -> 2 ATP, 2 Pyruvate\n2. Krebs Cycle (Mitochondrial Matrix) -> 2 ATP, NADH, FADH2\n3. Electron Transport Chain -> ~32-34 ATP', fed: true }
+];
+let activeTxtId = 101, selectedQuizChapterId = 101, selectedQuizVariant = 'MCQ', quizDurationMins = 5, quizClockInterval = null;
+let quizSlides = [], quizSlideIdx = 0;
+let studyTasks = [
+  { id: 1, title: 'Review calculus_formulas.txt derivative rules', tag: 'NOTES', done: true },
+  { id: 2, title: 'Complete 5-min MCQ quiz on Biology Chapter 3', tag: 'QUIZ', done: false },
+  { id: 3, title: '25-min Deep Study Flip Timer session', tag: 'STUDY', done: false }
+];
+let activeTaskFilter = 'ALL', selectedCalDay = 26;
+let calEvents = { 26: ['Calculus Quiz · 05:00 PM', 'Biology .txt Review · 07:30 PM'], 28: ['Thermodynamics Focus Block'] };
+
+function toggle_sidebar(c){
+  document.querySelectorAll('.Left_bar').forEach(t => t.classList.toggle("Colapsed", c));
+  document.getElementById('SidebarBg').classList.toggle("ColapsedBg", c);
+  document.getElementById('BrandHeader').classList.toggle("ColapsedHeader", c);
+  document.getElementById('MainWorkspace').classList.toggle("ExpandedWorkspace", c);
+  document.getElementById('Colapse').classList.toggle("HiddenCollapse", c);
+  document.getElementById('UncolapseClaude').classList.toggle("ShowUncolapse", c);
+}
+function colapse_left(){ toggle_sidebar(true); }
+function uncolapse_left(){ toggle_sidebar(false); }
+
+function open_tab(id){
+  document.querySelectorAll('.Left_bar').forEach(t => t.classList.remove("ActiveTab"));
+  const btn = document.getElementById(id); if (btn) btn.classList.add("ActiveTab");
+  ['AskitView','ResourcesView','NotesView','QuizView','CalenderView','TaskView','ReportView'].forEach(v => document.getElementById(v).style.display = 'none');
+  const view = document.getElementById(id + 'View'); if (view) view.style.display = 'flex';
+  if (id === 'Askit') document.getElementById('AskitPrompt').focus();
+  if (id === 'Resources') render_resources();
+  if (id === 'Notes') render_txt_vault();
+  if (id === 'Quiz') render_quiz_chapters();
+  if (id === 'Calender') render_calender();
+  if (id === 'Task') render_tasks();
+  if (id === 'Report') render_reporter();
+}
+
+/* ASKIT */
+function toggle_voice_mode(){ document.getElementById('VoiceModeBtn').classList.toggle('VoiceExpanded'); }
+function set_mode(btn, mode, prefix){
+  currentMode = mode;
+  document.querySelectorAll('.AskitModeBtn').forEach(b => b.classList.remove('ActivePill'));
+  btn.classList.add('ActivePill');
+  if (prefix) { const p = document.getElementById('AskitPrompt'); p.value = prefix; p.focus(); }
+}
+function fill_quiz_prompt(){ const p = document.getElementById('AskitPrompt'); p.value = 'Quiz me '; p.focus(); }
+function handle_askit_key(e){ if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send_askit_message(); } }
+function send_askit_message(){
+  const p = document.getElementById('AskitPrompt'), text = p.value.trim(); if (!text) return;
+  const msgs = document.getElementById('AskitMessages');
+  document.getElementById('AskitWelcome').style.display = 'none';
+  document.getElementById('AskitSuggestions').style.display = 'none';
+  msgs.style.display = 'flex';
+  document.getElementById('AskitCenter').style.justifyContent = 'space-between';
+
+  const uRow = document.createElement('div');
+  uRow.style.cssText = 'align-self:flex-end;background-color:#EDEAE3;color:#2E2C29;padding:12px 16px;border-radius:18px;max-width:78%;font-family:Georgia, serif;font-size:15px;';
+  uRow.textContent = text; msgs.appendChild(uRow);
+  if (text.toLowerCase().startsWith('quiz me')) generatedItems.unshift({ id: Date.now(), title: text, type: 'QUIZ', meta: 'GENERATED FROM ASKIT' });
+  else if (/^(explain|summarize)/i.test(text)) generatedItems.unshift({ id: Date.now(), title: text, type: 'LECTURE', meta: 'GENERATED FROM ASKIT' });
+
+  p.value = '';
+  const tRow = document.createElement('div');
+  tRow.style.cssText = 'align-self:flex-start;display:flex;align-items:center;gap:10px;';
+  tRow.innerHTML = `<div class="claude-spin" style="width:28px;height:28px;border-radius:8px;background-color:#EDEAE3;display:flex;align-items:center;justify-content:center;">${claudeStarSvg}</div><span style="font-family:Bahnschrift SemiBold SemiConden;font-size:13px;color:#8C877E;">Thinking...</span>`;
+  msgs.appendChild(tRow); msgs.scrollTop = msgs.scrollHeight;
+
+  setTimeout(() => {
+    tRow.remove();
+    const bRow = document.createElement('div');
+    bRow.style.cssText = 'align-self:flex-start;display:flex;gap:12px;max-width:88%;';
+    bRow.innerHTML = `<div style="width:28px;height:28px;min-width:28px;border-radius:8px;background-color:#EDEAE3;display:flex;align-items:center;justify-content:center;">${claudeStarSvg}</div><div style="font-family:Georgia, serif;font-size:15.5px;color:#2E2C29;line-height:1.65;"><div style="font-family:Bahnschrift SemiBold SemiConden;font-size:11px;color:#D97757;margin-bottom:4px;">MODE · ${currentMode}</div><div>Structured <b>${currentMode.toLowerCase()}</b> summary for <i>"${text.replace(/</g,'&lt;')}"</i> saved to <b>Resources</b>.</div></div>`;
+    msgs.appendChild(bRow); msgs.scrollTop = msgs.scrollHeight;
+  }, 900);
+}
+
+/* RESOURCES & FLIP TIMER */
+function zoom_flip_timer(){ document.getElementById('FlipTimerBox').classList.add('TimerZoomed'); }
+function unzoom_flip_timer(e){ e.stopPropagation(); document.getElementById('FlipTimerBox').classList.remove('TimerZoomed'); }
+function update_flip_display(aM, aS){
+  const m = String(Math.floor(timerRemaining / 60)).padStart(2,'0'), s = String(timerRemaining % 60).padStart(2,'0');
+  const mEl = document.getElementById('FlipMinutes'), sEl = document.getElementById('FlipSeconds');
+  if (aM && mEl.textContent !== m) { mEl.classList.remove('FlipTick'); void mEl.offsetWidth; mEl.classList.add('FlipTick'); }
+  if (aS && sEl.textContent !== s) { sEl.classList.remove('FlipTick'); void sEl.offsetWidth; sEl.classList.add('FlipTick'); }
+  mEl.textContent = m; sEl.textContent = s;
+}
+function set_flip_timer(mins, btn){
+  clearInterval(timerInterval); timerInterval = null; document.getElementById('TimerStartBtn').textContent = 'START';
+  document.getElementById('CustomTimerRow').style.display = 'none';
+  document.querySelectorAll('.TimerPresetBtn').forEach(b => b.classList.remove('ActivePreset')); btn.classList.add('ActivePreset');
+  timerDefaultSeconds = mins * 60; timerRemaining = timerDefaultSeconds; update_flip_display(true, true);
+}
+function toggle_custom_timer_input(btn){
+  document.querySelectorAll('.TimerPresetBtn').forEach(b => b.classList.remove('ActivePreset')); btn.classList.add('ActivePreset');
+  const r = document.getElementById('CustomTimerRow'); r.style.display = r.style.display === 'flex' ? 'none' : 'flex';
+}
+function apply_custom_timer(){
+  const mins = parseInt(document.getElementById('CustomMinutesInput').value, 10); if (!mins || mins < 1) return;
+  clearInterval(timerInterval); timerInterval = null; document.getElementById('TimerStartBtn').textContent = 'START';
+  timerDefaultSeconds = mins * 60; timerRemaining = timerDefaultSeconds; document.getElementById('CustomTimerRow').style.display = 'none'; update_flip_display(true, true);
+}
+function toggle_flip_timer(){
+  const btn = document.getElementById('TimerStartBtn');
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; btn.textContent = 'RESUME'; }
+  else { btn.textContent = 'PAUSE'; timerInterval = setInterval(() => { if (timerRemaining > 0) { timerRemaining--; update_flip_display(true, true); } else { clearInterval(timerInterval); timerInterval = null; btn.textContent = 'DONE'; } }, 1000); }
+}
+function reset_flip_timer(){ clearInterval(timerInterval); timerInterval = null; timerRemaining = timerDefaultSeconds; document.getElementById('TimerStartBtn').textContent = 'START'; update_flip_display(true, true); }
+function filter_resources(t, btn){ activeResFilter = t; document.querySelectorAll('.ResFilterBtn').forEach(b => b.classList.remove('ActivePill')); btn.classList.add('ActivePill'); render_resources(); }
+function render_resources(){
+  document.getElementById('ResourcesGrid').innerHTML = generatedItems.filter(i => activeResFilter === 'ALL' || i.type === activeResFilter).map(item => `
+    <div class="ResCard">
+      <div><span style="font-family:Bahnschrift SemiBold SemiConden;font-size:11px;color:#D97757;background-color:#F3F0EA;padding:3px 8px;border-radius:8px;">${item.type}</span>
+      <div style="font-family:Georgia, serif;font-size:16px;color:#2E2C29;margin-top:8px;">${item.title.replace(/</g,'&lt;')}</div></div>
+      <div style="display:flex;justify-content:space-between;padding-top:10px;border-top:1px solid #F3F0EA;font-family:Bahnschrift SemiBold SemiConden;font-size:11.5px;color:#8C877E;"><span>${item.meta}</span></div>
+    </div>`).join('');
+}
+
+/* CALCULATOR */
+function handle_calc_key(e){ if (e.key === 'Enter') { e.preventDefault(); calc_eval(); } else if (e.key === 'Escape') { e.preventDefault(); calc_clear(); } }
+function handle_calc_input(){ const d = document.getElementById('CalcDisplay'); if (d.value.length > 1 && d.value.startsWith('0') && d.value[1] !== '.') d.value = d.value.replace(/^0+/, '') || '0'; }
+function calc_append(v){ const d = document.getElementById('CalcDisplay'); d.value = (d.value === '0' && v !== '.') || d.value === 'Error' ? v : d.value + v; d.focus(); }
+function calc_clear(){ document.getElementById('CalcDisplay').value = '0'; document.getElementById('CalcHistory').textContent = ''; document.getElementById('CalcStepsContent').innerHTML = 'Let me help you step wise'; }
+function calc_back(){ const d = document.getElementById('CalcDisplay'); d.value = (d.value.length <= 1 || d.value === 'Error') ? '0' : d.value.slice(0,-1); }
+function show_calc_thinking(cb){
+  document.getElementById('CalcStepsContent').innerHTML = `<div style="display:flex;align-items:center;gap:10px;"><div class="claude-spin" style="width:26px;height:26px;border-radius:8px;background-color:#EDEAE3;display:flex;align-items:center;justify-content:center;">${claudeStarSvg}</div><span style="font-family:Bahnschrift SemiBold SemiConden;font-size:13px;color:#8C877E;">Solving step-by-step...</span></div>`;
+  setTimeout(cb, 550);
+}
+function calc_fn(fn){
+  const disp = document.getElementById('CalcDisplay'), num = parseFloat(disp.value.trim()); if (isNaN(num)) { disp.value = 'Error'; return; }
+  show_calc_thinking(() => {
+    let res = fn === 'sin' ? Math.sin(num * Math.PI / 180) : fn === 'cos' ? Math.cos(num * Math.PI / 180) : num < 0 ? NaN : Math.sqrt(num);
+    const fmt = isNaN(res) || !isFinite(res) ? 'Error' : String(Number(res.toFixed(8)));
+    document.getElementById('CalcHistory').textContent = `${fn}(${num}) =`; disp.value = fmt;
+    document.getElementById('CalcStepsContent').innerHTML = fmt === 'Error' ? '<span style="color:#D97757;">Invalid input.</span>' : `• <code>${fn}(${num})</code><br>• <b style="color:#D97757;">${fmt}</b>`;
+  });
+}
+function calc_eval(){
+  const disp = document.getElementById('CalcDisplay'), expr = disp.value.trim(); if (!expr) return;
+  show_calc_thinking(() => {
+    try {
+      let clean = expr.replace(/[\[\{]/g,'(').replace(/[\]\}]/g,')').replace(/\^/g,'**').replace(/sin\(([^()]+)\)/gi,(_,a)=>Math.sin(parseFloat(a)*Math.PI/180)).replace(/cos\(([^()]+)\)/gi,(_,a)=>Math.cos(parseFloat(a)*Math.PI/180)).replace(/sqrt\(([^()]+)\)/gi,(_,a)=>Math.sqrt(parseFloat(a)));
+      if (!/^[0-9+\-*/().eE ]+$/.test(clean)) throw new Error();
+      const res = Function('"use strict";return(' + clean + ')')(); if (isNaN(res) || !isFinite(res)) throw new Error();
+      const fmt = String(Number(res.toFixed(8)));
+      document.getElementById('CalcHistory').textContent = expr + ' ='; disp.value = fmt;
+      document.getElementById('CalcStepsContent').innerHTML = `• <code>${expr.replace(/</g,'&lt;')}</code><br>• <code>${clean}</code><br>• <b style="color:#D97757;">${fmt}</b>`;
+    } catch(e) { disp.value = 'Error'; document.getElementById('CalcStepsContent').innerHTML = '<span style="color:#D97757;">Check brackets and operators.</span>'; }
+  });
+}
+
+/* NOTES */
+function render_txt_vault(){
+  document.getElementById('TxtCountBadge').textContent = `${txtFiles.length} FILE${txtFiles.length === 1 ? '' : 'S'}`;
+  document.getElementById('TxtFilesList').innerHTML = txtFiles.map(f => `
+    <div onclick="select_txt_file(${f.id})" class="TxtFileRow ${f.id === activeTxtId ? 'ActiveTxtFile' : ''}">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+        <div style="display:flex;align-items:center;gap:6px;overflow:hidden;font-family:Bahnschrift SemiBold SemiConden;font-size:13.5px;color:#2E2C29;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" style="min-width:14px;flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="#D97757" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>
+          <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${f.name.replace(/</g,'&lt;')}.txt</span>
+        </div>
+        ${f.fed ? `<span style="display:inline-flex;align-items:center;gap:4px;background-color:#E7F3EA;color:#4A8B5C;padding:2px 7px;border-radius:7px;font-family:Bahnschrift SemiBold SemiConden;font-size:10px;white-space:nowrap;">${fedCheckSvg}ALREADY FED</span>` : `<span style="color:#8C877E;font-family:Bahnschrift SemiBold SemiConden;font-size:10.5px;">${f.content.length}B</span>`}
+      </div>
+      <div style="font-family:Georgia, serif;font-size:12px;color:#8C877E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${f.content.replace(/</g,'&lt;') || 'Empty .txt file'}</div>
+    </div>`).join('');
+
+  const a = txtFiles.find(f => f.id === activeTxtId);
+  document.getElementById('TxtFileNameInput').value = a ? a.name : '';
+  document.getElementById('TxtEditorContent').value = a ? a.content : '';
+  document.getElementById('TxtStatsLabel').textContent = `${a ? a.content.length : 0} CHARS · PLAIN TEXT (.TXT)`;
+
+  const feedBtn = document.getElementById('FeedAiBtn');
+  const statusEl = document.getElementById('TxtFeedStatusLabel');
+  if (a && a.fed) {
+    feedBtn.innerHTML = `${fedCheckSvg}<span style="color:#4A8B5C;">ALREADY FED</span>`;
+    statusEl.style.color = '#4A8B5C';
+    statusEl.innerHTML = `${fedCheckSvg}<span>SAVED & ALREADY FED TO AI</span>`;
+  } else {
+    feedBtn.innerHTML = `${claudeStarSvg}<span>FEED AI</span>`;
+    statusEl.style.color = '#D97757';
+    statusEl.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span>READY TO FEED</span>`;
+  }
+}
+function select_txt_file(id){ activeTxtId = id; render_txt_vault(); }
+function create_new_txt(){ const id = Date.now(); txtFiles.unshift({ id, name: 'study_data_' + (txtFiles.length + 1), content: '', fed: false }); activeTxtId = id; render_txt_vault(); }
+function update_active_txt(){ const a = txtFiles.find(f => f.id === activeTxtId); if (!a) return; a.name = document.getElementById('TxtFileNameInput').value.replace(/\.txt$/i,'').trim() || 'untitled'; a.content = document.getElementById('TxtEditorContent').value; render_txt_vault(); }
+function upload_txt_files(e){
+  Array.from(e.target.files || []).forEach(file => {
+    if (!file.name.toLowerCase().endsWith('.txt')) return;
+    const r = new FileReader(); r.onload = ev => { const id = Date.now() + Math.random(); txtFiles.unshift({ id, name: file.name.replace(/\.txt$/i,''), content: String(ev.target.result || ''), fed: false }); activeTxtId = id; render_txt_vault(); }; r.readAsText(file);
+  }); e.target.value = '';
+}
+function delete_active_txt(){ txtFiles = txtFiles.filter(f => f.id !== activeTxtId); activeTxtId = txtFiles[0]?.id || null; render_txt_vault(); }
+function feed_notes_to_ai(){
+  const a = txtFiles.find(f => f.id === activeTxtId); if (!a || !a.content.trim()) return;
+  a.fed = true;
+  const fedName = a.name.endsWith('_ai_fed') ? a.name : `${a.name}_ai_fed`;
+  const existing = txtFiles.find(f => f.name === fedName);
+  if (existing) { existing.content = a.content; existing.fed = true; }
+  else { txtFiles.unshift({ id: Date.now(), name: fedName, content: a.content, fed: true }); }
+  render_txt_vault();
+}
+
+/* QUIZ */
+function render_quiz_chapters(){
+  const list = document.getElementById('QuizChaptersList');
+  if (!txtFiles.length) { list.innerHTML = '<span style="font-family:Georgia, serif;font-size:14px;color:#8C877E;">No .txt files in Notes.</span>'; return; }
+  if (!txtFiles.some(f => f.id === selectedQuizChapterId)) selectedQuizChapterId = txtFiles[0].id;
+  const docSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>';
+  list.innerHTML = txtFiles.map(f => `<button onclick="selectedQuizChapterId=${f.id};render_quiz_chapters();" class="PillBtn ${f.id === selectedQuizChapterId ? 'ActivePill' : ''}">${docSvg}<span>${f.name.replace(/</g,'&lt;')}.txt</span></button>`).join('');
+}
+function set_quiz_variant(v, btn){ selectedQuizVariant = v; document.querySelectorAll('.QuizVariantPill').forEach(b => b.classList.remove('ActivePill')); btn.classList.add('ActivePill'); }
+function set_quiz_time(m, btn){ quizDurationMins = m; document.getElementById('CustomQuizHrs').value = ''; document.getElementById('CustomQuizMins').value = ''; document.querySelectorAll('.QuizTimePill').forEach(b => b.classList.remove('ActivePill')); btn.classList.add('ActivePill'); }
+function set_custom_quiz_time(){ const h = parseInt(document.getElementById('CustomQuizHrs').value,10)||0, m = parseInt(document.getElementById('CustomQuizMins').value,10)||0; if (h*60+m > 0) { quizDurationMins = h*60+m; document.querySelectorAll('.QuizTimePill').forEach(b => b.classList.remove('ActivePill')); } }
+
+function generate_quiz_structure(){
+  const file = txtFiles.find(f => f.id === selectedQuizChapterId); if (!file) return;
+  document.getElementById('QuizSetupBox').style.display = 'none';
+  document.getElementById('QuizStructureBox').style.display = 'none';
+  document.getElementById('QuizThinkingBox').style.display = 'flex';
+
+  setTimeout(() => {
+    document.getElementById('QuizThinkingBox').style.display = 'none';
+    const timeLabel = quizDurationMins === -1 ? 'INFINITE TIME' : `${quizDurationMins} MIN`;
+    generatedItems.unshift({ id: Date.now(), title: `${file.name}.txt (${selectedQuizVariant})`, type: 'QUIZ', meta: `${selectedQuizVariant.toUpperCase()} · ${timeLabel}` });
+
+    clearInterval(quizClockInterval);
+    const badge = document.getElementById('QuizTimerBadge');
+    badge.style.display = 'flex';
+    if (quizDurationMins === -1) {
+      document.getElementById('QuizClockText').textContent = '∞ INFINITE';
+    } else {
+      let secs = quizDurationMins * 60;
+      const tick = () => { document.getElementById('QuizClockText').textContent = `${String(Math.floor(secs/60)).padStart(2,'0')}:${String(secs%60).padStart(2,'0')}`; };
+      tick();
+      quizClockInterval = setInterval(() => { if (secs > 0) { secs--; tick(); } else clearInterval(quizClockInterval); }, 1000);
+    }
+
+    const lines = file.content.split('\n').map(l => l.trim()).filter(l => l && !l.endsWith(':'));
+    quizSlides = lines.length ? lines : [`Core concept from ${file.name}.txt`];
+    quizSlideIdx = 0;
+
+    document.getElementById('QuizStructureMeta').textContent = `${file.name.toUpperCase()}.TXT · ${selectedQuizVariant.toUpperCase()} · ${timeLabel}`;
+    render_single_quiz_slide();
+    document.getElementById('QuizStructureBox').style.display = 'flex';
+  }, 700);
+}
+
+function render_single_quiz_slide(){
+  const line = quizSlides[quizSlideIdx];
+  const topic = line.replace(/^[-*0-9.)\s]+/, '').split(/[:=]|->/)[0].trim();
+  document.getElementById('QuizSingleStepBadge').textContent = `QUESTION ${quizSlideIdx + 1} OF ${quizSlides.length}`;
+
+  let fieldHtml = '';
+  if (selectedQuizVariant === 'MCQ') {
+    fieldHtml = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;">
+      ${['Option A','Option B','Option C','Option D'].map(o => `<button onclick="this.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('ActivePill'));this.classList.add('ActivePill');" class="PillBtn" style="justify-content:flex-start;padding:11px 14px;font-family:Georgia, serif;font-size:14px;">○ ${o}</button>`).join('')}
+    </div>`;
+  } else if (selectedQuizVariant === 'Word') {
+    fieldHtml = `<input type="text" placeholder="Type one-word / short answer..." style="width:100%;margin-top:10px;padding:12px 14px;border:1px solid #E2DDD4;border-radius:12px;background-color:#F4F3EE;font-family:Georgia, serif;font-size:15px;color:#2E2C29;box-sizing:border-box;outline:none;">`;
+  } else {
+    fieldHtml = `<textarea rows="4" placeholder="Write lined response..." style="width:100%;margin-top:10px;padding:10px 14px;border:1px solid #E2DDD4;border-radius:12px;background-color:#F4F3EE;background-image:repeating-linear-gradient(transparent, transparent 27px, #E2DDD4 28px);line-height:28px;font-family:Georgia, serif;font-size:15px;color:#2E2C29;box-sizing:border-box;outline:none;resize:none;"></textarea>`;
+  }
+
+  document.getElementById('QuizStructureBody').innerHTML = `
+    <div style="padding:4px 0;">
+      <div style="font-family:Bahnschrift SemiBold SemiConden;font-size:12px;color:#D97757;">Q${quizSlideIdx + 1} · ${selectedQuizVariant.toUpperCase()}</div>
+      <div style="font-family:Georgia, serif;font-size:18px;color:#2E2C29;margin-top:6px;line-height:1.5;">Explain or identify: <b>${topic.replace(/</g,'&lt;')}</b></div>
+      ${fieldHtml}
+    </div>`;
+
+  document.getElementById('QuizPrevQBtn').style.visibility = quizSlideIdx > 0 ? 'visible' : 'hidden';
+  document.getElementById('QuizNextQBtn').querySelector('span').textContent = quizSlideIdx + 1 < quizSlides.length ? 'NEXT' : 'FINISH';
+}
+
+function step_quiz_slide(dir){
+  if (dir === 1 && quizSlideIdx + 1 >= quizSlides.length) { reset_quiz_view(); return; }
+  quizSlideIdx = Math.max(0, Math.min(quizSlides.length - 1, quizSlideIdx + dir));
+  render_single_quiz_slide();
+}
+
+function reset_quiz_view(){
+  clearInterval(quizClockInterval);
+  document.getElementById('QuizTimerBadge').style.display = 'none';
+  document.getElementById('QuizStructureBox').style.display = 'none';
+  document.getElementById('QuizSetupBox').style.display = 'flex';
+  render_quiz_chapters();
+}
+
+/* CALENDER */
+function render_calender(){
+  const grid = document.getElementById('CalDaysGrid');
+  let html = '<div></div><div></div>';
+  for (let d = 1; d <= 31; d++) {
+    const cls = d === selectedCalDay ? 'CalActive' : (calEvents[d]?.length ? 'CalEvent' : '');
+    html += `<div onclick="selectedCalDay=${d};render_calender();" class="CalCell ${cls}">${d}</div>`;
+  }
+  grid.innerHTML = html;
+  document.getElementById('CalSelectedBadge').textContent = `DEC ${selectedCalDay}, 2026`;
+  const list = calEvents[selectedCalDay] || [];
+  document.getElementById('CalEventsList').innerHTML = list.length
+    ? list.map(ev => `<div style="background-color:#FFFFFF;border:1px solid #E2DDD4;border-radius:12px;padding:10px 13px;font-family:Georgia, serif;font-size:14px;color:#2E2C29;">• ${ev.replace(/</g,'&lt;')}</div>`).join('')
+    : '<div style="font-family:Georgia, serif;font-size:14px;color:#8C877E;">No study sessions scheduled.</div>';
+}
+function add_cal_event(){
+  const inp = document.getElementById('CalNewEventInput'), v = inp.value.trim(); if (!v) return;
+  calEvents[selectedCalDay] = [...(calEvents[selectedCalDay] || []), v];
+  inp.value = ''; render_calender();
+}
+
+/* TASKS */
+function render_tasks(){
+  const doneCount = studyTasks.filter(t => t.done).length;
+  document.getElementById('TaskProgressBadge').textContent = `${doneCount} / ${studyTasks.length} COMPLETED`;
+  const list = studyTasks.filter(t => activeTaskFilter === 'ALL' || (activeTaskFilter === 'DONE' ? t.done : !t.done));
+  document.getElementById('TasksListContainer').innerHTML = list.map(t => `
+    <div class="TaskRow ${t.done ? 'TaskDone' : ''}">
+      <div onclick="toggle_task(${t.id})" style="display:flex;align-items:center;gap:12px;cursor:pointer;flex:1;">
+        ${t.done
+          ? '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#D97757" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>'
+          : '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8C877E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/></svg>'}
+        <span class="TaskTitle" style="font-family:Georgia, serif;font-size:15.5px;color:#2E2C29;">${t.title.replace(/</g,'&lt;')}</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span style="font-family:Bahnschrift SemiBold SemiConden;font-size:11px;color:#D97757;background-color:#F3F0EA;padding:3px 9px;border-radius:8px;">${t.tag}</span>
+        <button onclick="delete_task(${t.id})" style="background:transparent;border:none;color:#8C877E;cursor:pointer;display:flex;align-items:center;" title="Remove">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/></svg>
+        </button>
+      </div>
+    </div>`).join('');
+}
+function add_study_task(){
+  const inp = document.getElementById('NewTaskInput'), title = inp.value.trim(); if (!title) return;
+  studyTasks.unshift({ id: Date.now(), title, tag: document.getElementById('NewTaskTag').value, done: false });
+  inp.value = ''; render_tasks();
+}
+function toggle_task(id){ const t = studyTasks.find(x => x.id === id); if (t) { t.done = !t.done; render_tasks(); } }
+function delete_task(id){ studyTasks = studyTasks.filter(x => x.id !== id); render_tasks(); }
+function filter_tasks(f, btn){ activeTaskFilter = f; document.querySelectorAll('.TaskFilterPill').forEach(b => b.classList.remove('ActivePill')); btn.classList.add('ActivePill'); render_tasks(); }
+
+/* REPORTER */
+function render_reporter(){
+  document.getElementById('RepQuizCount').innerHTML = `${generatedItems.filter(i => i.type === 'QUIZ').length} <span style="font-size:14px;color:#D97757;">SETS</span>`;
+  document.getElementById('RepFedCount').innerHTML = `${txtFiles.filter(f => f.fed).length} <span style="font-size:14px;color:#4A8B5C;">FED</span>`;
+  const days = [['MON',65],['TUE',85],['WED',45],['THU',95],['FRI',70],['SAT',90],['SUN',40]];
+  document.getElementById('ReporterBars').innerHTML = days.map(([d, pct]) => `
+    <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;">
+      <div style="width:100%;max-width:44px;height:${pct}%;background-color:${d === 'SAT' ? '#D97757' : '#EDEAE3'};border:1px solid #E2DDD4;border-radius:10px;"></div>
+      <span style="font-family:Bahnschrift SemiBold SemiConden;font-size:11px;color:${d === 'SAT' ? '#D97757' : '#8C877E'};">${d}</span>
+    </div>`).join('');
+}
+</script>
+</body>
+</html>
