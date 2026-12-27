@@ -1,1 +1,75 @@
+body { background-color:#F4F3EE; margin:0; padding:0; }
+.Left_bar { position:fixed; left:5px; width:240px; height:40px; border-radius:20px; border:none; outline:none; display:flex; align-items:center; gap:10px; font-family:Bahnschrift SemiBold SemiConden; color:#8C877E; background-color:#EDEAE3; overflow:hidden; cursor:pointer; z-index:11; transition:all 0.4s ease; }
+.Left_bar:hover, .Left_bar.ActiveTab { color:#D97757; background-color:#F3F0EA; }
+.Left_bar p { opacity:1; white-space:nowrap; transition:all 0.4s ease; }
+.Left_bar.Colapsed { width:38px; }
+.Left_bar.Colapsed p { opacity:0; }
+.Left_bar svg { width:24px; height:24px; min-width:24px; flex-shrink:0; transition:all 0.3s ease; }
 
+#Colapse { width:24px; height:24px; position:fixed; top:12px; left:200px; color:#8C877E; background-color:#EDEAE3; cursor:pointer; border-radius:6px; z-index:12; transition:all 0.4s ease; }
+#Colapse:hover { color:#D97757; background-color:#F3F0EA; }
+#Colapse.HiddenCollapse { display:none !important; }
+#UncolapseClaude { width:30px; height:30px; position:fixed; top:10px; left:10px; display:none; align-items:center; justify-content:center; cursor:pointer; border-radius:8px; z-index:12; }
+#UncolapseClaude:hover { background-color:#F3F0EA; }
+#UncolapseClaude.ShowUncolapse { display:flex !important; }
+#SidebarBg.ColapsedBg { width:50px !important; }
+#BrandHeader.ColapsedHeader { display:none !important; }
+#MainWorkspace.ExpandedWorkspace { left:50px !important; }
+
+/* Voice Mode & Animations */
+#VoiceModeBtn { width:34px; height:34px; border-radius:11px; border:1px solid #E2DDD4; background-color:#EDEAE3; color:#8C877E; display:flex; align-items:center; justify-content:flex-start; padding:0 7px; gap:7px; overflow:hidden; cursor:pointer; font-family:Bahnschrift SemiBold SemiConden; font-size:12px; font-weight:bold; letter-spacing:0.5px; transition:all 0.3s ease; }
+#VoiceModeBtn:hover { color:#D97757; background-color:#F3F0EA; }
+#VoiceModeBtn.VoiceExpanded { width:102px; background-color:#D97757; color:#FFFFFF; border-color:#D97757; }
+.voice-label, .voice-dots { opacity:0; white-space:nowrap; transition:opacity 0.25s ease; }
+.voice-dots { display:flex; align-items:center; gap:4px; }
+#VoiceModeBtn.VoiceExpanded .voice-label, #VoiceModeBtn.VoiceExpanded .voice-dots { opacity:1; }
+.v-dot { width:5px; height:5px; border-radius:50%; background-color:#FFFFFF; display:inline-block; }
+#VoiceModeBtn.VoiceExpanded .v-dot:nth-child(1) { animation:voiceDotPulse 1s infinite ease-in-out; }
+#VoiceModeBtn.VoiceExpanded .v-dot:nth-child(2) { animation:voiceDotPulse 1s infinite ease-in-out 0.3s; }
+@keyframes voiceDotPulse { 0%, 100% { transform:scale(0.8); opacity:0.55; } 50% { transform:scale(1.25); opacity:1; } }
+@keyframes claudeRotate { from { transform:rotate(0deg); } to { transform:rotate(360deg); } }
+.claude-spin { animation:claudeRotate 1.4s linear infinite; }
+
+/* Flip Timer & Zoom */
+#FlipTimerBox { background-color:#EDEAE3; border:1px solid #E2DDD4; border-radius:22px; padding:22px 26px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:20px; cursor:zoom-in; transition:all 0.35s ease; }
+#FlipTimerBox:hover { border-color:#D97757; }
+#FlipTimerBox.TimerZoomed { position:fixed; inset:0; z-index:999; border-radius:0; border:none; background-color:#F4F3EE; flex-direction:column; justify-content:center; align-items:center; gap:34px; padding:40px; cursor:default; }
+#FlipTimerBox.TimerZoomed .FlipCard { width:170px; height:205px; font-size:98px; border-radius:26px; box-shadow:0 14px 36px rgba(46,44,41,0.09); }
+#FlipTimerBox.TimerZoomed #TimerColon { font-size:74px !important; margin-bottom:24px !important; }
+#FlipTimerBox.TimerZoomed #TimerTitleHeading { font-size:34px !important; text-align:center; }
+#FlipTimerBox.TimerZoomed #TimerLeftInfo { align-items:center; text-align:center; }
+#ZoomCloseBtn { display:none; }
+#FlipTimerBox.TimerZoomed #ZoomCloseBtn { display:flex; }
+.FlipCard { position:relative; width:84px; height:98px; background-color:#FFFFFF; border:1px solid #E2DDD4; border-radius:16px; box-shadow:0 6px 18px rgba(46,44,41,0.06); display:flex; align-items:center; justify-content:center; font-family:Georgia, serif; font-size:46px; color:#2E2C29; user-select:none; overflow:hidden; transition:all 0.35s ease; }
+.FlipCard::after { content:""; position:absolute; left:0; right:0; top:50%; height:1px; background-color:#E2DDD4; }
+.FlipCard.FlipTick { animation:cardFlipAnim 0.35s ease; }
+@keyframes cardFlipAnim { 0% { transform:perspective(300px) rotateX(0deg); } 50% { transform:perspective(300px) rotateX(-16deg); background-color:#F3F0EA; } 100% { transform:perspective(300px) rotateX(0deg); } }
+
+/* Shared Pills, Cards, Calc, Notes & Tasks */
+.PillBtn { background-color:#EDEAE3; color:#6E6A63; border:1px solid #E2DDD4; border-radius:12px; padding:6px 13px; font-family:Bahnschrift SemiBold SemiConden; font-size:12.5px; display:inline-flex; align-items:center; gap:6px; cursor:pointer; transition:all 0.2s ease; }
+.PillBtn:hover, .PillBtn.ActivePill { background-color:#F3F0EA; color:#D97757; border-color:#D97757; }
+.TimerPresetBtn { background-color:#FFFFFF; color:#6E6A63; border:1px solid #E2DDD4; border-radius:12px; padding:5px 12px; font-family:Bahnschrift SemiBold SemiConden; font-size:12px; cursor:pointer; transition:all 0.2s ease; }
+.TimerPresetBtn:hover, .TimerPresetBtn.ActivePreset { background-color:#F3F0EA; color:#D97757; border-color:#D97757; }
+.ResCard { background-color:#FFFFFF; border:1px solid #E2DDD4; border-radius:18px; padding:16px 18px; box-shadow:0 3px 14px rgba(46,44,41,0.04); display:flex; flex-direction:column; justify-content:space-between; gap:12px; transition:transform 0.2s ease, border-color 0.2s ease; }
+.ResCard:hover { transform:translateY(-2px); border-color:#D97757; }
+
+.CalcBtn { background-color:#FFFFFF; color:#2E2C29; border:1px solid #E2DDD4; border-radius:13px; height:44px; font-family:Bahnschrift SemiBold SemiConden; font-size:15px; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all 0.15s ease; }
+.CalcBtn:hover { background-color:#F3F0EA; color:#D97757; border-color:#D97757; }
+.CalcBtn:active { transform:scale(0.96); }
+.CalcOpBtn { background-color:#EDEAE3; color:#6E6A63; }
+.CalcDualBtn { background-color:#EDEAE3; border:1px solid #E2DDD4; border-radius:13px; height:44px; display:flex; overflow:hidden; }
+.CalcDualBtn button { flex:1; background:transparent; border:none; color:#6E6A63; font-family:Bahnschrift SemiBold SemiConden; font-size:15px; cursor:pointer; transition:all 0.15s ease; }
+.CalcDualBtn button:first-child { border-right:1px solid #E2DDD4; }
+.CalcDualBtn button:hover { background-color:#F3F0EA; color:#D97757; }
+.CalcEqBtn { background-color:#D97757; color:#FFFFFF; border-color:#D97757; }
+.CalcEqBtn:hover { background-color:#C56546; color:#FFFFFF; }
+
+.TxtFileRow { background-color:#FFFFFF; border:1px solid #E2DDD4; border-radius:14px; padding:11px 13px; display:flex; flex-direction:column; gap:5px; cursor:pointer; transition:all 0.2s ease; }
+.TxtFileRow:hover, .TxtFileRow.ActiveTxtFile { border-color:#D97757; background-color:#F3F0EA; }
+.TaskRow { background-color:#FFFFFF; border:1px solid #E2DDD4; border-radius:16px; padding:14px 18px; display:flex; align-items:center; justify-content:space-between; gap:12px; transition:all 0.2s ease; }
+.TaskRow:hover { border-color:#D97757; }
+.TaskRow.TaskDone { opacity:0.65; background-color:#F9F8F5; }
+.TaskRow.TaskDone .TaskTitle { text-decoration:line-through; color:#8C877E; }
+.CalCell { background-color:#F4F3EE; border:1px solid #E2DDD4; border-radius:10px; height:36px; display:flex; align-items:center; justify-content:center; font-family:Bahnschrift SemiBold SemiConden; font-size:13px; color:#2E2C29; cursor:pointer; transition:all 0.15s ease; }
+.CalCell:hover, .CalCell.CalActive { background-color:#D97757; color:#FFFFFF; border-color:#D97757; }
+.CalCell.CalEvent { border-color:#D97757; color:#D97757; background-color:#F3F0EA; }
